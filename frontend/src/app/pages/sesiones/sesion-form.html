@@ -1,0 +1,145 @@
+<app-page-header
+  icono="calendar-event"
+  [titulo]="esEdicion() ? 'Editar sesion' : 'Nueva sesion'"
+  [subtitulo]="esEdicion() ? 'Modifica los datos de la sesion' : 'Programa una clase entre un curso y un tutor'"
+/>
+
+@if (cargandoCatalogos() || cargando()) {
+  <app-cargando texto="Cargando datos..." />
+} @else {
+  @if (!cursos().length || !tutors().length) {
+    <div class="alert alert-warning d-flex gap-2" role="alert">
+      <i class="bi bi-exclamation-triangle-fill"></i>
+      <div>
+        Para programar una sesion primero necesitas al menos
+        @if (!cursos().length) {
+          un <a routerLink="/cursos/nuevo" class="alert-link">curso</a>
+        }
+        @if (!cursos().length && !tutors().length) {
+          y
+        }
+        @if (!tutors().length) {
+          un <a routerLink="/tutors/nuevo" class="alert-link">tutor</a>
+        }
+        registrado.
+      </div>
+    </div>
+  }
+
+  <div class="card">
+    <div class="card-body p-4">
+      <form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+        <app-form-field
+          label="Descripcion"
+          for="descripcion"
+          [control]="form.controls.descripcion"
+          [obligatorio]="true"
+          ayuda="Entre 10 y 500 caracteres."
+        >
+          <textarea
+            id="descripcion"
+            class="form-control"
+            rows="3"
+            formControlName="descripcion"
+            placeholder="Ej. Clase inicial de guitarra acustica"
+          ></textarea>
+        </app-form-field>
+
+        <div class="row">
+          <div class="col-md-6">
+            <app-form-field label="Curso" for="cursoId" [control]="form.controls.cursoId" [obligatorio]="true">
+              <select id="cursoId" class="form-select" formControlName="cursoId">
+                <option [ngValue]="null" disabled>Selecciona un curso</option>
+                @for (c of cursos(); track c.id) {
+                  <option [ngValue]="c.id">{{ c.nombre }} ({{ c.codigoCurso }})</option>
+                }
+              </select>
+            </app-form-field>
+          </div>
+          <div class="col-md-6">
+            <app-form-field label="Tutor" for="tutorId" [control]="form.controls.tutorId" [obligatorio]="true">
+              <select id="tutorId" class="form-select" formControlName="tutorId">
+                <option [ngValue]="null" disabled>Selecciona un tutor</option>
+                @for (t of tutors(); track t.id) {
+                  <option [ngValue]="t.id">{{ t.nombre }} — {{ t.especialidad }}</option>
+                }
+              </select>
+            </app-form-field>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-4">
+            <app-form-field label="Fecha programada" for="fechaProgramada" [control]="form.controls.fechaProgramada" [obligatorio]="true">
+              <input id="fechaProgramada" type="date" class="form-control" formControlName="fechaProgramada" />
+            </app-form-field>
+          </div>
+          <div class="col-md-4">
+            <app-form-field label="Estado" for="estado" [control]="form.controls.estado" [obligatorio]="true">
+              <select id="estado" class="form-select" formControlName="estado">
+                @for (e of estados; track e.valor) {
+                  <option [value]="e.valor">{{ e.etiqueta }}</option>
+                }
+              </select>
+            </app-form-field>
+          </div>
+          <div class="col-md-4">
+            <app-form-field
+              label="Fecha realizada"
+              for="fechaRealizada"
+              [control]="form.controls.fechaRealizada"
+              ayuda="Obligatoria si la sesion esta completada."
+              [mensajes]="{ requeridaSiCompletada: 'Indica la fecha en que se realizo la sesion.' }"
+            >
+              <input id="fechaRealizada" type="date" class="form-control" formControlName="fechaRealizada" [max]="hoy" />
+            </app-form-field>
+          </div>
+        </div>
+
+        <fieldset class="mb-3">
+          <legend class="form-label fw-semibold fs-6">Instrumentos a utilizar</legend>
+          @if (instrumentos().length) {
+            <div class="row g-2">
+              @for (i of instrumentos(); track i.id) {
+                <div class="col-sm-6 col-lg-4">
+                  <label
+                    class="d-flex align-items-center gap-2 border rounded p-2 h-100"
+                    [class.border-primary]="instrumentoSeleccionado(i.id)"
+                    [class.bg-primary-subtle]="instrumentoSeleccionado(i.id)"
+                    style="cursor: pointer"
+                  >
+                    <input
+                      type="checkbox"
+                      class="form-check-input m-0"
+                      [checked]="instrumentoSeleccionado(i.id)"
+                      (change)="alternarInstrumento(i.id)"
+                    />
+                    <span>
+                      {{ i.nombre }}
+                      <small class="d-block text-body-secondary">{{ i.codigo }} · stock {{ i.stock }}</small>
+                    </span>
+                  </label>
+                </div>
+              }
+            </div>
+            <div class="form-text">Opcional. Seleccionados: {{ form.controls.instrumentoIds.value.length }}</div>
+          } @else {
+            <p class="text-body-secondary mb-0">
+              No hay instrumentos registrados. <a routerLink="/instrumentos/nuevo">Registrar uno</a>
+            </p>
+          }
+        </fieldset>
+
+        <div class="d-flex justify-content-end gap-2 mt-2">
+          <a routerLink="/sesiones" class="btn btn-outline-secondary">Cancelar</a>
+          <button type="submit" class="btn btn-primary" [disabled]="guardando()">
+            @if (guardando()) {
+              <span class="spinner-border spinner-border-sm me-2"></span>
+            }
+            <i class="bi bi-check-lg me-1"></i>{{ esEdicion() ? 'Guardar cambios' : 'Programar sesion' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
