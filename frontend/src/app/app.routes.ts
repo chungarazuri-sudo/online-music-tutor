@@ -58,6 +58,21 @@ export const routes: Routes = [
         title: 'Editar tutor | STRINMING',
         loadComponent: () => import('./pages/tutors/tutor-form').then((m) => m.TutorForm),
       },
+      {
+        path: 'instrumentos',
+        title: 'Instrumentos | STRINMING',
+        loadComponent: () => import('./pages/instrumentos/instrumento-list').then((m) => m.InstrumentoList),
+      },
+      {
+        path: 'instrumentos/nuevo',
+        title: 'Nuevo instrumento | STRINMING',
+        loadComponent: () => import('./pages/instrumentos/instrumento-form').then((m) => m.InstrumentoForm),
+      },
+      {
+        path: 'instrumentos/:id/editar',
+        title: 'Editar instrumento | STRINMING',
+        loadComponent: () => import('./pages/instrumentos/instrumento-form').then((m) => m.InstrumentoForm),
+      },
     ],
   },
 
