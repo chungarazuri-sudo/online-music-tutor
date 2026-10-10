@@ -1,7 +1,7 @@
 <app-page-header
   icono="calendar-event"
-  [titulo]="esEdicion() ? 'Editar sesion' : 'Nueva sesion'"
-  [subtitulo]="esEdicion() ? 'Modifica los datos de la sesion' : 'Programa una clase entre un curso y un tutor'"
+  [titulo]="esEdicion() ? 'Editar sesión' : 'Nueva sesión'"
+  [subtitulo]="esEdicion() ? 'Modifica los datos de la sesión' : 'Programa una clase entre un curso y un tutor'"
 />
 
 @if (cargandoCatalogos() || cargando()) {
@@ -11,7 +11,7 @@
     <div class="alert alert-warning d-flex gap-2" role="alert">
       <i class="bi bi-exclamation-triangle-fill"></i>
       <div>
-        Para programar una sesion primero necesitas al menos
+        Para programar una sesión primero necesitas al menos
         @if (!cursos().length) {
           un <a routerLink="/cursos/nuevo" class="alert-link">curso</a>
         }
@@ -30,7 +30,7 @@
     <div class="card-body p-4">
       <form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
         <app-form-field
-          label="Descripcion"
+          label="Descripción"
           for="descripcion"
           [control]="form.controls.descripcion"
           [obligatorio]="true"
@@ -41,7 +41,7 @@
             class="form-control"
             rows="3"
             formControlName="descripcion"
-            placeholder="Ej. Clase inicial de guitarra acustica"
+            placeholder="Ej. Clase inicial de guitarra acústica"
           ></textarea>
         </app-form-field>
 
@@ -88,8 +88,8 @@
               label="Fecha realizada"
               for="fechaRealizada"
               [control]="form.controls.fechaRealizada"
-              ayuda="Obligatoria si la sesion esta completada."
-              [mensajes]="{ requeridaSiCompletada: 'Indica la fecha en que se realizo la sesion.' }"
+              ayuda="Obligatoria si la sesión está completada."
+              [mensajes]="{ requeridaSiCompletada: 'Indica la fecha en que se realizó la sesión.' }"
             >
               <input id="fechaRealizada" type="date" class="form-control" formControlName="fechaRealizada" [max]="hoy" />
             </app-form-field>
@@ -136,7 +136,7 @@
             @if (guardando()) {
               <span class="spinner-border spinner-border-sm me-2"></span>
             }
-            <i class="bi bi-check-lg me-1"></i>{{ esEdicion() ? 'Guardar cambios' : 'Programar sesion' }}
+            <i class="bi bi-check-lg me-1"></i>{{ esEdicion() ? 'Guardar cambios' : 'Programar sesión' }}
           </button>
         </div>
       </form>

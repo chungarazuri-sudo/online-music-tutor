@@ -31,6 +31,6 @@ export class InstrumentoList extends ListaBase<Instrumento> {
   }
 
   protected override advertenciaEliminar(): string {
-    return 'Si esta asignado a alguna sesion no se podra eliminar. ';
+    return 'Si está asignado a alguna sesión no se podrá eliminar. ';
   }
 }

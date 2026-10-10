@@ -18,7 +18,7 @@ import { PageHeader } from '../../shared/components/page-header';
 })
 export class SesionList extends ListaBase<SesionAprendizaje> {
   protected readonly servicio = inject(SesionService);
-  protected readonly entidad = 'sesion';
+  protected readonly entidad = 'sesión';
   protected readonly estados = ESTADOS_SESION;
   protected readonly filtroEstado = signal<EstadoSesion | ''>('');
 
@@ -28,7 +28,7 @@ export class SesionList extends ListaBase<SesionAprendizaje> {
   }
 
   protected describir(s: SesionAprendizaje): string {
-    return `la sesion "${s.descripcion}"`;
+    return `la sesión "${s.descripcion}"`;
   }
 
   protected override filtroExtra(s: SesionAprendizaje): boolean {

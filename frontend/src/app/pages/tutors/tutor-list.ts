@@ -26,6 +26,6 @@ export class TutorList extends ListaBase<Tutor> {
   }
 
   protected override advertenciaEliminar(): string {
-    return 'Tambien se eliminaran las sesiones que tenga asignadas. ';
+    return 'También se eliminarán las sesiones que tenga asignadas. ';
   }
 }

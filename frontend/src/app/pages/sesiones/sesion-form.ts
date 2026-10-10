@@ -124,6 +124,6 @@ export class SesionForm extends FormularioBase<SesionAprendizaje, SesionRequest>
   }
 
   protected mensajeExito(edicion: boolean): string {
-    return edicion ? 'Sesion actualizada correctamente.' : 'Sesion programada correctamente.';
+    return edicion ? 'Sesión actualizada correctamente.' : 'Sesión programada correctamente.';
   }
 }

@@ -5,17 +5,17 @@
 <div class="card">
   <div class="card-body">
     <div class="mb-3">
-      <app-buscador [(texto)]="busqueda" placeholder="Buscar por nombre, especialidad, correo o telefono" />
+      <app-buscador [(texto)]="busqueda" placeholder="Buscar por nombre, especialidad, correo o teléfono" />
     </div>
 
     @if (cargando()) {
       <app-cargando texto="Cargando tutors..." />
     } @else if (!items().length) {
-      <app-estado-vacio icono="person-x" mensaje="Aun no hay tutors registrados.">
+      <app-estado-vacio icono="person-x" mensaje="Aún no hay tutors registrados.">
         <a routerLink="/tutors/nuevo" class="btn btn-primary btn-sm">Registrar el primer tutor</a>
       </app-estado-vacio>
     } @else if (!filtrados().length) {
-      <app-estado-vacio icono="search" mensaje="Ningun tutor coincide con la busqueda." />
+      <app-estado-vacio icono="search" mensaje="Ningún tutor coincide con la búsqueda." />
     } @else {
       <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
@@ -23,7 +23,7 @@
             <tr>
               <th>Nombre</th>
               <th>Especialidad</th>
-              <th>Telefono</th>
+              <th>Teléfono</th>
               <th>Correo</th>
               <th class="text-end">Acciones</th>
             </tr>

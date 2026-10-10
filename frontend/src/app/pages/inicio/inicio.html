@@ -1,7 +1,7 @@
 <app-page-header
   icono="speedometer2"
   [titulo]="'Hola, ' + (auth.username() ?? '')"
-  subtitulo="Resumen de la plataforma de tutorias musicales"
+  subtitulo="Resumen de la plataforma de tutorías musicales"
 />
 
 @if (cargando()) {
@@ -27,7 +27,7 @@
     <div class="col-lg-8">
       <div class="card h-100">
         <div class="card-header bg-transparent fw-semibold">
-          <i class="bi bi-calendar-week me-1"></i> Proximas sesiones
+          <i class="bi bi-calendar-week me-1"></i> Próximas sesiones
         </div>
         @if (proximas().length) {
           <ul class="list-group list-group-flush">
@@ -48,7 +48,7 @@
           </ul>
         } @else {
           <app-estado-vacio icono="calendar-x" mensaje="No hay sesiones pendientes programadas.">
-            <a routerLink="/sesiones/nuevo" class="btn btn-sm btn-outline-primary">Programar una sesion</a>
+            <a routerLink="/sesiones/nuevo" class="btn btn-sm btn-outline-primary">Programar una sesión</a>
           </app-estado-vacio>
         }
       </div>
@@ -56,12 +56,12 @@
 
     <div class="col-lg-4">
       <div class="card h-100">
-        <div class="card-header bg-transparent fw-semibold"><i class="bi bi-lightning me-1"></i> Accesos rapidos</div>
+        <div class="card-header bg-transparent fw-semibold"><i class="bi bi-lightning me-1"></i> Accesos rápidos</div>
         <div class="card-body d-grid gap-2">
           <a routerLink="/cursos/nuevo" class="btn btn-outline-primary text-start"><i class="bi bi-plus-circle me-2"></i>Nuevo curso</a>
           <a routerLink="/tutors/nuevo" class="btn btn-outline-primary text-start"><i class="bi bi-plus-circle me-2"></i>Nuevo tutor</a>
           <a routerLink="/instrumentos/nuevo" class="btn btn-outline-primary text-start"><i class="bi bi-plus-circle me-2"></i>Nuevo instrumento</a>
-          <a routerLink="/sesiones/nuevo" class="btn btn-outline-primary text-start"><i class="bi bi-plus-circle me-2"></i>Nueva sesion</a>
+          <a routerLink="/sesiones/nuevo" class="btn btn-outline-primary text-start"><i class="bi bi-plus-circle me-2"></i>Nueva sesión</a>
         </div>
       </div>
     </div>

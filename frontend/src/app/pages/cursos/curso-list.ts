@@ -31,7 +31,7 @@ export class CursoList extends ListaBase<Curso> {
   }
 
   protected override advertenciaEliminar(): string {
-    return 'Tambien se eliminaran todas sus sesiones de aprendizaje. ';
+    return 'También se eliminarán todas sus sesiones de aprendizaje. ';
   }
 
   protected override filtroExtra(c: Curso): boolean {
