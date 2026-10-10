@@ -43,6 +43,21 @@ export const routes: Routes = [
         title: 'Editar curso | STRINMING',
         loadComponent: () => import('./pages/cursos/curso-form').then((m) => m.CursoForm),
       },
+      {
+        path: 'tutors',
+        title: 'Tutors | STRINMING',
+        loadComponent: () => import('./pages/tutors/tutor-list').then((m) => m.TutorList),
+      },
+      {
+        path: 'tutors/nuevo',
+        title: 'Nuevo tutor | STRINMING',
+        loadComponent: () => import('./pages/tutors/tutor-form').then((m) => m.TutorForm),
+      },
+      {
+        path: 'tutors/:id/editar',
+        title: 'Editar tutor | STRINMING',
+        loadComponent: () => import('./pages/tutors/tutor-form').then((m) => m.TutorForm),
+      },
     ],
   },
 
