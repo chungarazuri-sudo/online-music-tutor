@@ -28,6 +28,21 @@ export const routes: Routes = [
         title: 'Inicio | STRINMING',
         loadComponent: () => import('./pages/inicio/inicio').then((m) => m.Inicio),
       },
+      {
+        path: 'cursos',
+        title: 'Cursos | STRINMING',
+        loadComponent: () => import('./pages/cursos/curso-list').then((m) => m.CursoList),
+      },
+      {
+        path: 'cursos/nuevo',
+        title: 'Nuevo curso | STRINMING',
+        loadComponent: () => import('./pages/cursos/curso-form').then((m) => m.CursoForm),
+      },
+      {
+        path: 'cursos/:id/editar',
+        title: 'Editar curso | STRINMING',
+        loadComponent: () => import('./pages/cursos/curso-form').then((m) => m.CursoForm),
+      },
     ],
   },
 
