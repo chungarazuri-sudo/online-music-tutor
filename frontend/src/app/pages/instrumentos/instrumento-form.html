@@ -1,0 +1,73 @@
+<app-page-header
+  icono="boombox"
+  [titulo]="esEdicion() ? 'Editar instrumento' : 'Nuevo instrumento'"
+  [subtitulo]="esEdicion() ? 'Modifica los datos del instrumento' : 'Registra un nuevo equipo o herramienta'"
+/>
+
+@if (cargando()) {
+  <app-cargando texto="Cargando instrumento..." />
+} @else {
+  <div class="card">
+    <div class="card-body p-4">
+      <form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+        <div class="row">
+          <div class="col-md-4">
+            <app-form-field
+              label="Codigo"
+              for="codigo"
+              [control]="form.controls.codigo"
+              [obligatorio]="true"
+              ayuda="Unico. Letras, numeros y guiones (3 a 20)."
+              [mensajes]="{ pattern: 'Usa de 3 a 20 letras, numeros o guiones (ej. INST-001).' }"
+            >
+              <input id="codigo" class="form-control text-uppercase" formControlName="codigo" placeholder="INST-001" />
+            </app-form-field>
+          </div>
+          <div class="col-md-8">
+            <app-form-field label="Nombre" for="nombre" [control]="form.controls.nombre" [obligatorio]="true">
+              <input id="nombre" class="form-control" formControlName="nombre" placeholder="Ej. Afinador Korg" />
+            </app-form-field>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-6">
+            <app-form-field
+              label="Stock"
+              for="stock"
+              [control]="form.controls.stock"
+              [obligatorio]="true"
+              [mensajes]="{ min: 'El stock no puede ser negativo.', pattern: 'El stock debe ser un numero entero.' }"
+            >
+              <input id="stock" type="number" min="0" step="1" class="form-control" formControlName="stock" />
+            </app-form-field>
+          </div>
+          <div class="col-md-6">
+            <app-form-field
+              label="Precio (S/)"
+              for="precio"
+              [control]="form.controls.precio"
+              [obligatorio]="true"
+              [mensajes]="{ min: 'El precio debe ser mayor a 0.' }"
+            >
+              <div class="input-group">
+                <span class="input-group-text">S/</span>
+                <input id="precio" type="number" min="0.01" step="0.01" class="form-control" formControlName="precio" />
+              </div>
+            </app-form-field>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-2">
+          <a routerLink="/instrumentos" class="btn btn-outline-secondary">Cancelar</a>
+          <button type="submit" class="btn btn-primary" [disabled]="guardando()">
+            @if (guardando()) {
+              <span class="spinner-border spinner-border-sm me-2"></span>
+            }
+            <i class="bi bi-check-lg me-1"></i>{{ esEdicion() ? 'Guardar cambios' : 'Registrar instrumento' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
