@@ -1,0 +1,66 @@
+<app-page-header
+  icono="journal-bookmark"
+  [titulo]="esEdicion() ? 'Editar curso' : 'Nuevo curso'"
+  [subtitulo]="esEdicion() ? 'Modifica los datos del curso' : 'Registra un nuevo programa de estudio'"
+/>
+
+@if (cargando()) {
+  <app-cargando texto="Cargando curso..." />
+} @else {
+  <div class="card">
+    <div class="card-body p-4">
+      <form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+        <div class="row">
+          <div class="col-md-8">
+            <app-form-field label="Nombre" for="nombre" [control]="form.controls.nombre" [obligatorio]="true">
+              <input id="nombre" class="form-control" formControlName="nombre" placeholder="Ej. Curso de Guitarra" />
+            </app-form-field>
+          </div>
+          <div class="col-md-4">
+            <app-form-field
+              label="Codigo"
+              for="codigoCurso"
+              [control]="form.controls.codigoCurso"
+              [obligatorio]="true"
+              ayuda="Unico. Letras, numeros y guiones (3 a 20)."
+              [mensajes]="{ pattern: 'Usa de 3 a 20 letras, numeros o guiones (ej. GUI-001).' }"
+            >
+              <input id="codigoCurso" class="form-control text-uppercase" formControlName="codigoCurso" placeholder="GUI-001" />
+            </app-form-field>
+          </div>
+        </div>
+
+        <app-form-field label="Descripcion corta" for="descripcionCorto" [control]="form.controls.descripcionCorto" [obligatorio]="true">
+          <input id="descripcionCorto" class="form-control" formControlName="descripcionCorto" placeholder="Ej. Nivel basico" />
+        </app-form-field>
+
+        <div class="row">
+          <div class="col-md-6">
+            <app-form-field label="Fecha de creacion" for="fechaCreacion" [control]="form.controls.fechaCreacion" [obligatorio]="true">
+              <input id="fechaCreacion" type="date" class="form-control" formControlName="fechaCreacion" [max]="hoy" />
+            </app-form-field>
+          </div>
+          <div class="col-md-6">
+            <app-form-field label="Estado" for="estado" [control]="form.controls.estado" [obligatorio]="true">
+              <select id="estado" class="form-select" formControlName="estado">
+                @for (e of estados; track e.valor) {
+                  <option [value]="e.valor">{{ e.etiqueta }}</option>
+                }
+              </select>
+            </app-form-field>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-2">
+          <a routerLink="/cursos" class="btn btn-outline-secondary">Cancelar</a>
+          <button type="submit" class="btn btn-primary" [disabled]="guardando()">
+            @if (guardando()) {
+              <span class="spinner-border spinner-border-sm me-2"></span>
+            }
+            <i class="bi bi-check-lg me-1"></i>{{ esEdicion() ? 'Guardar cambios' : 'Registrar curso' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
