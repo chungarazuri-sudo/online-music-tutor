@@ -1,27 +1,27 @@
-<app-page-header icono="boombox" titulo="Instrumentos" subtitulo="Equipos y herramientas usados en las tutorias">
+<app-page-header icono="boombox" titulo="Instrumentos" subtitulo="Equipos y herramientas usados en las tutorías">
   <a routerLink="/instrumentos/nuevo" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Nuevo instrumento</a>
 </app-page-header>
 
 <div class="card">
   <div class="card-body">
     <div class="mb-3">
-      <app-buscador [(texto)]="busqueda" placeholder="Buscar por codigo o nombre" />
+      <app-buscador [(texto)]="busqueda" placeholder="Buscar por código o nombre" />
     </div>
 
     @if (cargando()) {
       <app-cargando texto="Cargando instrumentos..." />
     } @else if (!items().length) {
-      <app-estado-vacio icono="box-seam" mensaje="Aun no hay instrumentos registrados.">
+      <app-estado-vacio icono="box-seam" mensaje="Aún no hay instrumentos registrados.">
         <a routerLink="/instrumentos/nuevo" class="btn btn-primary btn-sm">Registrar el primer instrumento</a>
       </app-estado-vacio>
     } @else if (!filtrados().length) {
-      <app-estado-vacio icono="search" mensaje="Ningun instrumento coincide con la busqueda." />
+      <app-estado-vacio icono="search" mensaje="Ningún instrumento coincide con la búsqueda." />
     } @else {
       <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
           <thead class="table-light">
             <tr>
-              <th>Codigo</th>
+              <th>Código</th>
               <th>Nombre</th>
               <th class="text-end">Stock</th>
               <th class="text-end">Precio</th>

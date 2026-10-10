@@ -17,7 +17,7 @@ import { AuthService } from '../../core/auth.service';
           type="button"
           aria-controls="menu-principal"
           [attr.aria-expanded]="abierto()"
-          aria-label="Abrir menu"
+          aria-label="Abrir menú"
           (click)="abierto.set(!abierto())"
         >
           <span class="navbar-toggler-icon"></span>

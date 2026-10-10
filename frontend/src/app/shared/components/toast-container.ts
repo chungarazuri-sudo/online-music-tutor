@@ -12,7 +12,7 @@ const ICONOS: Record<string, string> = {
 @Component({
   selector: 'app-toast-container',
   template: `
-    <div class="toast-container position-fixed top-0 end-0 p-3" aria-live="polite">
+    <div class="toast-container position-fixed end-0 p-3" aria-live="polite">
       @for (n of notificaciones.notificaciones(); track n.id) {
         <div class="toast show border-0 shadow" role="alert">
           <div class="toast-header text-bg-{{ n.tipo }}">
@@ -35,7 +35,8 @@ const ICONOS: Record<string, string> = {
     </div>
   `,
   styles: `
-    .toast-container { z-index: 1090; }
+    /* Debajo de la barra de navegacion para no tapar el boton Salir */
+    .toast-container { top: 3.5rem; z-index: 1090; }
   `,
 })
 export class ToastContainer {

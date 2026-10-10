@@ -13,12 +13,12 @@
         <div class="row">
           <div class="col-md-4">
             <app-form-field
-              label="Codigo"
+              label="Código"
               for="codigo"
               [control]="form.controls.codigo"
               [obligatorio]="true"
-              ayuda="Unico. Letras, numeros y guiones (3 a 20)."
-              [mensajes]="{ pattern: 'Usa de 3 a 20 letras, numeros o guiones (ej. INST-001).' }"
+              ayuda="Único. Letras, números y guiones (3 a 20)."
+              [mensajes]="{ pattern: 'Usa de 3 a 20 letras, números o guiones (ej. INST-001).' }"
             >
               <input id="codigo" class="form-control text-uppercase" formControlName="codigo" placeholder="INST-001" />
             </app-form-field>
@@ -37,7 +37,7 @@
               for="stock"
               [control]="form.controls.stock"
               [obligatorio]="true"
-              [mensajes]="{ min: 'El stock no puede ser negativo.', pattern: 'El stock debe ser un numero entero.' }"
+              [mensajes]="{ min: 'El stock no puede ser negativo.', pattern: 'El stock debe ser un número entero.' }"
             >
               <input id="stock" type="number" min="0" step="1" class="form-control" formControlName="stock" />
             </app-form-field>

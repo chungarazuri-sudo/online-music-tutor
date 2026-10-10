@@ -45,7 +45,7 @@ export class Registro {
     const { username, email, password } = this.form.getRawValue();
     this.auth.registrar({ username: username.trim(), email: email.trim(), password }).subscribe({
       next: () => {
-        this.notificaciones.exito('Cuenta creada. Ya puedes iniciar sesion.', 'Registro exitoso');
+        this.notificaciones.exito('Cuenta creada. Ya puedes iniciar sesión.', 'Registro exitoso');
         this.router.navigate(['/login'], { queryParams: { username: username.trim() } });
       },
       error: () => this.enviando.set(false),

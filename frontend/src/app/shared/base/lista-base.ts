@@ -63,7 +63,7 @@ export abstract class ListaBase<T extends { id?: number }> implements OnInit {
   protected async eliminar(item: T): Promise<void> {
     const confirmado = await this.confirm.preguntar({
       titulo: `Eliminar ${this.entidad}`,
-      mensaje: `¿Seguro que deseas eliminar ${this.describir(item)}? ${this.advertenciaEliminar(item)}Esta accion no se puede deshacer.`,
+      mensaje: `¿Seguro que deseas eliminar ${this.describir(item)}? ${this.advertenciaEliminar(item)}Esta acción no se puede deshacer.`,
     });
     if (!confirmado || item.id === undefined) return;
 
@@ -73,7 +73,7 @@ export abstract class ListaBase<T extends { id?: number }> implements OnInit {
       next: () => {
         this.items.update((lista) => lista.filter((x) => x.id !== id));
         this.eliminando.set(null);
-        this.notificaciones.exito(`Se elimino ${this.describir(item)}.`);
+        this.notificaciones.exito(`Se eliminó ${this.describir(item)}.`);
       },
       error: () => this.eliminando.set(null),
     });

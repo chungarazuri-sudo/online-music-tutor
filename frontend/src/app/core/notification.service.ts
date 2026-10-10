@@ -31,7 +31,7 @@ export class NotificationService {
     this.mostrar('danger', titulo, mensaje, detalles);
   }
 
-  aviso(mensaje: string, titulo = 'Atencion'): void {
+  aviso(mensaje: string, titulo = 'Atención'): void {
     this.mostrar('warning', titulo, mensaje);
   }
 

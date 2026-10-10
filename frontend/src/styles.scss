@@ -37,6 +37,12 @@ body {
   background-color: #5b3cc4 !important;
 }
 
+/* Mas contraste para los enlaces no activos de la barra de navegacion */
+.navbar-dark {
+  --bs-navbar-color: rgba(255, 255, 255, 0.85);
+  --bs-navbar-hover-color: #fff;
+}
+
 /*
  * Angular agrega ng-invalid / ng-touched a los controles del formulario.
  * Se reutilizan los estilos de validacion de Bootstrap sin tener que enlazar .is-invalid.

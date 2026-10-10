@@ -18,20 +18,20 @@
           </div>
           <div class="col-md-4">
             <app-form-field
-              label="Codigo"
+              label="Código"
               for="codigoCurso"
               [control]="form.controls.codigoCurso"
               [obligatorio]="true"
-              ayuda="Unico. Letras, numeros y guiones (3 a 20)."
-              [mensajes]="{ pattern: 'Usa de 3 a 20 letras, numeros o guiones (ej. GUI-001).' }"
+              ayuda="Único. Letras, números y guiones (3 a 20)."
+              [mensajes]="{ pattern: 'Usa de 3 a 20 letras, números o guiones (ej. GUI-001).' }"
             >
               <input id="codigoCurso" class="form-control text-uppercase" formControlName="codigoCurso" placeholder="GUI-001" />
             </app-form-field>
           </div>
         </div>
 
-        <app-form-field label="Descripcion corta" for="descripcionCorto" [control]="form.controls.descripcionCorto" [obligatorio]="true">
-          <input id="descripcionCorto" class="form-control" formControlName="descripcionCorto" placeholder="Ej. Nivel basico" />
+        <app-form-field label="Descripción corta" for="descripcionCorto" [control]="form.controls.descripcionCorto" [obligatorio]="true">
+          <input id="descripcionCorto" class="form-control" formControlName="descripcionCorto" placeholder="Ej. Nivel básico" />
         </app-form-field>
 
         <div class="row">

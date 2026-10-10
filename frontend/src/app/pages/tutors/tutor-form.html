@@ -18,7 +18,7 @@
           </div>
           <div class="col-md-6">
             <app-form-field label="Especialidad" for="especialidad" [control]="form.controls.especialidad" [obligatorio]="true">
-              <input id="especialidad" class="form-control" formControlName="especialidad" placeholder="Ej. Guitarra clasica" />
+              <input id="especialidad" class="form-control" formControlName="especialidad" placeholder="Ej. Guitarra clásica" />
             </app-form-field>
           </div>
         </div>
@@ -26,12 +26,12 @@
         <div class="row">
           <div class="col-md-6">
             <app-form-field
-              label="Telefono"
+              label="Teléfono"
               for="telefono"
               [control]="form.controls.telefono"
               [obligatorio]="true"
-              ayuda="9 digitos, sin espacios."
-              [mensajes]="{ pattern: 'El telefono debe tener exactamente 9 digitos.' }"
+              ayuda="9 dígitos, sin espacios."
+              [mensajes]="{ pattern: 'El teléfono debe tener exactamente 9 dígitos.' }"
             >
               <input
                 id="telefono"
@@ -46,7 +46,7 @@
             </app-form-field>
           </div>
           <div class="col-md-6">
-            <app-form-field label="Correo electronico" for="email" [control]="form.controls.email" ayuda="Opcional.">
+            <app-form-field label="Correo electrónico" for="email" [control]="form.controls.email" ayuda="Opcional.">
               <input id="email" type="email" class="form-control" formControlName="email" placeholder="tutor@strinming.com" autocomplete="email" />
             </app-form-field>
           </div>

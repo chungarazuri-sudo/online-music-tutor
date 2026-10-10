@@ -7,7 +7,7 @@ export const routes: Routes = [
   // Publicas
   {
     path: 'login',
-    title: 'Iniciar sesion | STRINMING',
+    title: 'Iniciar sesión | STRINMING',
     canActivate: [invitadoGuard],
     loadComponent: () => import('./pages/auth/login').then((m) => m.Login),
   },
@@ -80,12 +80,12 @@ export const routes: Routes = [
       },
       {
         path: 'sesiones/nuevo',
-        title: 'Nueva sesion | STRINMING',
+        title: 'Nueva sesión | STRINMING',
         loadComponent: () => import('./pages/sesiones/sesion-form').then((m) => m.SesionForm),
       },
       {
         path: 'sesiones/:id/editar',
-        title: 'Editar sesion | STRINMING',
+        title: 'Editar sesión | STRINMING',
         loadComponent: () => import('./pages/sesiones/sesion-form').then((m) => m.SesionForm),
       },
     ],
@@ -93,7 +93,7 @@ export const routes: Routes = [
 
   {
     path: '**',
-    title: 'Pagina no encontrada | STRINMING',
+    title: 'Página no encontrada | STRINMING',
     loadComponent: () => import('./pages/not-found/not-found').then((m) => m.NotFound),
   },
 ];

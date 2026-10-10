@@ -25,19 +25,19 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
         switch (err.status) {
           case 0:
             notificaciones.error(
-              'No se pudo conectar con el servidor. Verifica que el backend este corriendo en el puerto 8080.',
+              'No se pudo conectar con el servidor. Verifica que el backend esté corriendo en el puerto 8080.',
               [],
-              'Sin conexion',
+              'Sin conexión',
             );
             break;
           case 400:
-            notificaciones.error(mensajeApi ?? 'Los datos enviados no son validos.', detalles, 'Datos invalidos');
+            notificaciones.error(mensajeApi ?? 'Los datos enviados no son válidos.', detalles, 'Datos inválidos');
             break;
           case 401:
             if (esAuth) {
-              notificaciones.error(mensajeApi ?? 'Usuario o contrasena incorrectos.', [], 'No autorizado');
+              notificaciones.error(mensajeApi ?? 'Usuario o contraseña incorrectos.', [], 'No autorizado');
             } else {
-              notificaciones.aviso('Tu sesion expiro. Vuelve a iniciar sesion.', 'Sesion expirada');
+              notificaciones.aviso('Tu sesión expiró. Vuelve a iniciar sesión.', 'Sesión expirada');
               auth.logout();
             }
             break;
@@ -46,13 +46,13 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
             break;
           case 409:
             notificaciones.error(
-              'No se puede completar la operacion porque el registro esta en uso o ya existe.',
+              'No se puede completar la operación porque el registro está en uso o ya existe.',
               [],
               'Conflicto',
             );
             break;
           default:
-            notificaciones.error('Ocurrio un error inesperado en el servidor. Intentalo nuevamente.', [], 'Error del servidor');
+            notificaciones.error('Ocurrió un error inesperado en el servidor. Inténtalo nuevamente.', [], 'Error del servidor');
         }
       }
       return throwError(() => err);
