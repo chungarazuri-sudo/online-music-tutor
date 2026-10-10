@@ -1,0 +1,93 @@
+<app-page-header icono="calendar-event" titulo="Sesiones de aprendizaje" subtitulo="Clases programadas entre un curso y un tutor">
+  <a routerLink="/sesiones/nuevo" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Nueva sesion</a>
+</app-page-header>
+
+<div class="card">
+  <div class="card-body">
+    <div class="row g-2 mb-3">
+      <div class="col-md-8">
+        <app-buscador [(texto)]="busqueda" placeholder="Buscar por descripcion, curso, tutor o instrumento" />
+      </div>
+      <div class="col-md-4">
+        <select
+          class="form-select"
+          aria-label="Filtrar por estado"
+          [value]="filtroEstado()"
+          (change)="filtroEstado.set($any($event.target).value)"
+        >
+          <option value="">Todos los estados</option>
+          @for (e of estados; track e.valor) {
+            <option [value]="e.valor">{{ e.etiqueta }}</option>
+          }
+        </select>
+      </div>
+    </div>
+
+    @if (cargando()) {
+      <app-cargando texto="Cargando sesiones..." />
+    } @else if (!items().length) {
+      <app-estado-vacio icono="calendar-x" mensaje="Aun no hay sesiones programadas.">
+        <a routerLink="/sesiones/nuevo" class="btn btn-primary btn-sm">Programar la primera sesion</a>
+      </app-estado-vacio>
+    } @else if (!filtrados().length) {
+      <app-estado-vacio icono="search" mensaje="Ninguna sesion coincide con la busqueda." />
+    } @else {
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Fecha</th>
+              <th>Descripcion</th>
+              <th>Curso</th>
+              <th>Tutor</th>
+              <th>Instrumentos</th>
+              <th>Estado</th>
+              <th class="text-end">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (s of filtrados(); track s.id) {
+              <tr>
+                <td class="text-nowrap">
+                  {{ s.fechaProgramada | date: 'dd/MM/yyyy' }}
+                  @if (s.fechaRealizada) {
+                    <div class="small text-body-secondary">Realizada: {{ s.fechaRealizada | date: 'dd/MM/yyyy' }}</div>
+                  }
+                </td>
+                <td>{{ s.descripcion }}</td>
+                <td>
+                  <div class="fw-semibold">{{ s.curso.nombre }}</div>
+                  <code class="small">{{ s.curso.codigoCurso }}</code>
+                </td>
+                <td>{{ s.tutor.nombre }}</td>
+                <td>
+                  @for (i of s.instrumentos; track i.id) {
+                    <span class="badge text-bg-light border me-1 mb-1">{{ i.nombre }}</span>
+                  } @empty {
+                    <span class="text-body-secondary">—</span>
+                  }
+                </td>
+                <td><app-estado-badge [valor]="s.estado" [opciones]="estados" /></td>
+                <td class="text-end text-nowrap">
+                  <a [routerLink]="['/sesiones', s.id, 'editar']" class="btn btn-sm btn-outline-primary me-1" title="Editar">
+                    <i class="bi bi-pencil"></i><span class="visually-hidden">Editar</span>
+                  </a>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-danger"
+                    title="Eliminar"
+                    [disabled]="eliminando() === s.id"
+                    (click)="eliminar(s)"
+                  >
+                    <i class="bi bi-trash"></i><span class="visually-hidden">Eliminar</span>
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="small text-body-secondary mt-3 mb-0">Mostrando {{ filtrados().length }} de {{ items().length }} sesiones</p>
+    }
+  </div>
+</div>

@@ -73,6 +73,21 @@ export const routes: Routes = [
         title: 'Editar instrumento | STRINMING',
         loadComponent: () => import('./pages/instrumentos/instrumento-form').then((m) => m.InstrumentoForm),
       },
+      {
+        path: 'sesiones',
+        title: 'Sesiones | STRINMING',
+        loadComponent: () => import('./pages/sesiones/sesion-list').then((m) => m.SesionList),
+      },
+      {
+        path: 'sesiones/nuevo',
+        title: 'Nueva sesion | STRINMING',
+        loadComponent: () => import('./pages/sesiones/sesion-form').then((m) => m.SesionForm),
+      },
+      {
+        path: 'sesiones/:id/editar',
+        title: 'Editar sesion | STRINMING',
+        loadComponent: () => import('./pages/sesiones/sesion-form').then((m) => m.SesionForm),
+      },
     ],
   },
 
