@@ -7,10 +7,10 @@ import { AuthService } from '../../core/auth.service';
   selector: 'app-navbar',
   imports: [RouterLink, RouterLinkActive],
   template: `
-    <nav class="navbar navbar-expand-lg navbar-dark app-navbar sticky-top shadow-sm">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
       <div class="container">
-        <a class="navbar-brand" routerLink="/inicio" aria-label="STRINMING Academia de Música">
-          <span class="brand-mark"><i class="bi bi-music-note-beamed"></i></span> STRINMING
+        <a class="navbar-brand fw-bold" routerLink="/inicio">
+          <i class="bi bi-music-note-beamed me-1"></i> STRINMING
         </a>
         <button
           class="navbar-toggler"
@@ -23,20 +23,18 @@ import { AuthService } from '../../core/auth.service';
           <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="menu-principal" [class.show]="abierto()">
-          <ul class="navbar-nav ms-lg-4 me-auto gap-lg-1" aria-label="Navegación principal">
+          <ul class="navbar-nav me-auto">
             @for (link of links; track link.ruta) {
               <li class="nav-item">
                 <a class="nav-link" [routerLink]="link.ruta" routerLinkActive="active" (click)="abierto.set(false)">
-                  <i class="bi bi-{{ link.icono }}"></i>{{ link.texto }}
+                  <i class="bi bi-{{ link.icono }} me-1"></i>{{ link.texto }}
                 </a>
               </li>
             }
           </ul>
           <div class="d-flex align-items-center gap-3">
-            <span class="usuario">
-              <span class="avatar"><i class="bi bi-person"></i></span>{{ auth.username() }}
-            </span>
-            <button class="btn btn-sm btn-salir" type="button" (click)="auth.logout()">
+            <span class="navbar-text"><i class="bi bi-person-circle me-1"></i>{{ auth.username() }}</span>
+            <button class="btn btn-outline-light btn-sm" type="button" (click)="auth.logout()">
               <i class="bi bi-box-arrow-right me-1"></i>Salir
             </button>
           </div>

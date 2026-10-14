@@ -1,387 +1,46 @@
-/*
- * Estilos globales. Bootstrap y Bootstrap Icons se cargan desde angular.json.
- * Aqui se ajusta Bootstrap a la identidad visual de STRINMING (fuente Inter,
- * un solo morado de marca, tarjetas con borde fino e iconos en recuadros de color).
- */
+/* Estilos globales. Bootstrap y Bootstrap Icons se cargan desde angular.json. */
 
 :root {
-  /* Paleta de marca (un unico morado en toda la app) */
-  --brand-50: #eef2ff;
-  --brand-100: #e0e7ff;
-  --brand-600: #4f46e5;
-  --brand-700: #4338ca;
-  --brand-800: #3730a3;
-  --brand-900: #312e81;
-
-  /* Neutros */
-  --slate-50: #f8fafc;
-  --slate-100: #f1f5f9;
-  --slate-200: #e2e8f0;
-  --slate-300: #cbd5e1;
-  --slate-500: #64748b;
-  --slate-600: #475569;
-  --slate-800: #1e293b;
-  --slate-900: #0f172a;
-
-  --bs-body-font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --bs-body-color: var(--slate-800);
-  /* Fondo de componentes (tarjetas, tablas, inputs) en blanco; el gris va solo en el body */
-  --bs-body-bg: #fff;
-  --app-bg: #f6f7fb;
-  --bs-secondary-color: var(--slate-500);
-  --bs-border-color: var(--slate-200);
-  --bs-border-radius: 0.5rem;
-  --bs-primary: var(--brand-700);
-  --bs-primary-rgb: 67, 56, 202;
-  --bs-primary-text-emphasis: var(--brand-800);
-  --bs-primary-bg-subtle: var(--brand-50);
-  --bs-primary-border-subtle: var(--brand-100);
-  --bs-link-color: var(--brand-700);
-  --bs-link-color-rgb: 67, 56, 202;
-  --bs-link-hover-color: var(--brand-900);
-  --bs-link-hover-color-rgb: 49, 46, 129;
-  --bs-focus-ring-color: rgba(79, 70, 229, 0.25);
+  --bs-primary: #5b3cc4;
+  --bs-primary-rgb: 91, 60, 196;
+  --bs-link-color: #5b3cc4;
+  --bs-link-color-rgb: 91, 60, 196;
+  --bs-link-hover-color: #452d97;
 }
 
 body {
+  background-color: #f5f4fa;
   min-height: 100vh;
-  background-color: var(--app-bg);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-h1,
-.h1,
-h2,
-.h2,
-h3,
-.h3 {
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--slate-900);
-}
-
-/* ---------- Barra de navegacion ---------- */
-
-.app-navbar {
-  background-color: var(--brand-800);
-  --bs-navbar-color: rgba(255, 255, 255, 0.85);
-  --bs-navbar-hover-color: #fff;
-  --bs-navbar-active-color: #fff;
-  --bs-navbar-padding-y: 0.75rem;
-}
-
-.app-navbar .navbar-brand {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-}
-
-.app-navbar .brand-mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2rem;
-  height: 2rem;
-  border-radius: 0.5rem;
-  background-color: rgba(255, 255, 255, 0.15);
-  font-size: 1.1rem;
-}
-
-.app-navbar .nav-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  padding: 0.375rem 0.75rem !important;
-  border-radius: 0.375rem;
-  font-size: 0.875rem;
-  font-weight: 500;
-  transition: background-color 0.15s;
-}
-
-.app-navbar .nav-link:hover {
-  background-color: rgba(255, 255, 255, 0.1);
-}
-
-.app-navbar .nav-link.active {
-  background-color: var(--brand-600);
-}
-
-.app-navbar .usuario {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.9);
-}
-
-.app-navbar .avatar {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  background-color: rgba(0, 0, 0, 0.15);
-  font-size: 0.85rem;
-}
-
-.app-navbar .btn-salir {
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.4);
-}
-
-.app-navbar .btn-salir:hover {
-  background-color: rgba(255, 255, 255, 0.1);
-  color: #fff;
-}
-
-@media (max-width: 991.98px) {
-  .app-navbar .navbar-collapse {
-    padding-top: 0.75rem;
-  }
-
-  .app-navbar .navbar-nav {
-    gap: 0.25rem;
-    margin-bottom: 0.75rem;
-  }
-}
-
-/* ---------- Encabezado de pagina ---------- */
-
-.page-title {
-  font-size: 1.5rem;
-  margin-bottom: 0.25rem;
-}
-
-.page-subtitle {
-  font-size: 0.875rem;
-  color: var(--slate-500);
-}
-
-/* ---------- Tarjetas ---------- */
-
-.card {
-  --bs-card-border-color: var(--slate-200);
-  --bs-card-border-radius: 0.5rem;
-  --bs-card-cap-bg: #fff;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-}
-
-.card-header {
-  padding: 0.875rem 1.25rem;
-  border-bottom-color: var(--slate-100);
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--slate-800);
-}
-
-a.card {
-  transition: border-color 0.15s, box-shadow 0.15s;
-}
-
-a.card:hover {
-  border-color: var(--slate-300);
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
-}
-
-/* Recuadro de color para iconos (tarjetas de resumen) */
-.icon-chip {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: 0.5rem;
-  font-size: 1.35rem;
-}
-
-.icon-chip-primary {
-  background-color: var(--brand-50);
-  color: var(--brand-700);
-}
-
-.icon-chip-success {
-  background-color: #ecfdf5;
-  color: #059669;
-}
-
-.icon-chip-warning {
-  background-color: #fffbeb;
-  color: #d97706;
-}
-
-.icon-chip-info {
-  background-color: #ecfeff;
-  color: #0891b2;
-}
-
-.metric-value {
-  font-size: 1.5rem;
-  font-weight: 700;
-  line-height: 1;
-  color: var(--slate-800);
-}
-
-.metric-label {
-  margin-top: 0.25rem;
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: var(--slate-500);
-}
-
-/* ---------- Botones ---------- */
-
-.btn {
-  --bs-btn-font-weight: 500;
-  --bs-btn-border-radius: 0.375rem;
 }
 
 .btn-primary {
-  --bs-btn-bg: var(--brand-700);
-  --bs-btn-border-color: var(--brand-700);
-  --bs-btn-hover-bg: var(--brand-800);
-  --bs-btn-hover-border-color: var(--brand-800);
-  --bs-btn-active-bg: var(--brand-900);
-  --bs-btn-active-border-color: var(--brand-900);
-  --bs-btn-disabled-bg: var(--brand-700);
-  --bs-btn-disabled-border-color: var(--brand-700);
-  --bs-btn-focus-shadow-rgb: 79, 70, 229;
+  --bs-btn-bg: #5b3cc4;
+  --bs-btn-border-color: #5b3cc4;
+  --bs-btn-hover-bg: #4c32a6;
+  --bs-btn-hover-border-color: #4c32a6;
+  --bs-btn-active-bg: #452d97;
+  --bs-btn-active-border-color: #452d97;
+  --bs-btn-disabled-bg: #5b3cc4;
+  --bs-btn-disabled-border-color: #5b3cc4;
 }
 
 .btn-outline-primary {
-  --bs-btn-color: var(--brand-700);
-  --bs-btn-border-color: rgba(67, 56, 202, 0.5);
-  --bs-btn-hover-color: var(--brand-800);
-  --bs-btn-hover-bg: var(--brand-50);
-  --bs-btn-hover-border-color: var(--brand-700);
-  --bs-btn-active-color: var(--brand-900);
-  --bs-btn-active-bg: var(--brand-100);
-  --bs-btn-active-border-color: var(--brand-700);
-  --bs-btn-focus-shadow-rgb: 79, 70, 229;
+  --bs-btn-color: #5b3cc4;
+  --bs-btn-border-color: #5b3cc4;
+  --bs-btn-hover-bg: #5b3cc4;
+  --bs-btn-hover-border-color: #5b3cc4;
+  --bs-btn-active-bg: #452d97;
+  --bs-btn-active-border-color: #452d97;
 }
 
-.btn-outline-secondary {
-  --bs-btn-color: var(--slate-600);
-  --bs-btn-border-color: var(--slate-300);
-  --bs-btn-hover-color: var(--slate-800);
-  --bs-btn-hover-bg: var(--slate-100);
-  --bs-btn-hover-border-color: var(--slate-300);
+.bg-primary {
+  background-color: #5b3cc4 !important;
 }
 
-/* Accesos rapidos del inicio */
-.accion-rapida {
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
-  font-size: 0.875rem;
-}
-
-/* ---------- Badges (contraste AA: texto blanco >= 4.5:1) ---------- */
-
-.badge {
-  --bs-badge-font-size: 0.75rem;
-  --bs-badge-font-weight: 600;
-  --bs-badge-padding-x: 0.625rem;
-  --bs-badge-padding-y: 0.3rem;
-  --bs-badge-border-radius: 0.375rem;
-}
-
-.badge.rounded-pill {
-  border-radius: 0.375rem !important;
-}
-
-.text-bg-primary {
-  background-color: var(--brand-700) !important;
-}
-
-.text-bg-info {
-  color: #fff !important;
-  background-color: #0e7490 !important;
-}
-
-.text-bg-success {
-  background-color: #047857 !important;
-}
-
-.text-bg-warning {
-  color: #78350f !important;
-  background-color: #fde68a !important;
-}
-
-.text-bg-secondary {
-  background-color: var(--slate-500) !important;
-}
-
-/* ---------- Tablas ---------- */
-
-.table {
-  --bs-table-hover-bg: var(--slate-50);
-  --bs-table-border-color: var(--slate-100);
-  font-size: 0.9rem;
-}
-
-.table > :not(caption) > * > * {
-  padding: 0.75rem;
-}
-
-.table > thead > tr > th {
-  background-color: var(--slate-50);
-  color: var(--slate-500);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  border-bottom-color: var(--slate-200);
-}
-
-code {
-  color: var(--brand-700);
-  font-size: 0.85em;
-}
-
-/* ---------- Formularios ---------- */
-
-.form-control,
-.form-select,
-.input-group-text {
-  border-color: var(--slate-300);
-  border-radius: 0.375rem;
-}
-
-.input-group-text {
-  background-color: var(--slate-50);
-  color: var(--slate-500);
-}
-
-.form-control:focus,
-.form-select:focus {
-  border-color: var(--brand-600);
-  box-shadow: 0 0 0 0.2rem rgba(79, 70, 229, 0.2);
-}
-
-.form-check-input:checked {
-  background-color: var(--brand-700);
-  border-color: var(--brand-700);
-}
-
-.form-label {
-  font-size: 0.875rem;
-  color: var(--slate-800);
-}
-
-.form-text {
-  color: var(--slate-500);
+/* Mas contraste para los enlaces no activos de la barra de navegacion */
+.navbar-dark {
+  --bs-navbar-color: rgba(255, 255, 255, 0.85);
+  --bs-navbar-hover-color: #fff;
 }
 
 /*
@@ -395,48 +54,18 @@ code {
 
 .form-control.ng-invalid.ng-touched:focus,
 .form-select.ng-invalid.ng-touched:focus {
-  box-shadow: 0 0 0 0.2rem rgba(var(--bs-danger-rgb), 0.2);
+  box-shadow: 0 0 0 0.25rem rgba(var(--bs-danger-rgb), 0.25);
 }
 
-/* ---------- Listas, modal y notificaciones ---------- */
-
-.list-group-item {
-  padding: 1rem 1.25rem;
-  border-color: var(--slate-100);
+.card {
+  border: 0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
 
-.list-group-item-action:hover,
-.list-hover:hover {
-  background-color: rgba(248, 250, 252, 0.7);
+.table > :not(caption) > * > * {
+  padding: 0.75rem;
 }
 
-.modal-content {
-  border: 1px solid var(--slate-200);
-  border-radius: 0.75rem;
-}
-
-.toast {
-  border-radius: 0.5rem;
-  overflow: hidden;
-}
-
-.item-title {
-  margin-bottom: 0.25rem;
-  font-size: 0.875rem;
-  font-weight: 600;
-  letter-spacing: normal;
-  color: var(--slate-800);
-}
-
-/* Marca en login y registro */
-.auth-mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 3.5rem;
-  height: 3.5rem;
-  border-radius: 0.875rem;
-  background-color: var(--brand-800);
-  color: #fff;
-  font-size: 1.75rem;
+.table th {
+  white-space: nowrap;
 }
