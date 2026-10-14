@@ -6,14 +6,14 @@ import { Component, input } from '@angular/core';
   template: `
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
       <div>
-        <h1 class="h3 mb-1">
+        <h1 class="page-title d-flex align-items-center gap-2">
           @if (icono()) {
-            <i class="bi bi-{{ icono() }} text-primary me-2"></i>
+            <i class="bi bi-{{ icono() }} text-primary"></i>
           }
           {{ titulo() }}
         </h1>
         @if (subtitulo()) {
-          <p class="text-body-secondary mb-0">{{ subtitulo() }}</p>
+          <p class="page-subtitle mb-0" [class.ms-4]="!!icono()" [class.ps-2]="!!icono()">{{ subtitulo() }}</p>
         }
       </div>
       <div class="d-flex gap-2">
