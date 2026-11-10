@@ -1,10 +1,11 @@
 package com.proyecto.backend.security;
 
+import com.proyecto.backend.util.Nulos;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import org.springframework.lang.NonNull;
+import org.springframework.http.HttpHeaders;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -16,11 +17,15 @@ import java.io.IOException;
 
 /**
  * Filtro ejecutado una vez por cada request. Extrae el token JWT del header
- * "Authorization: Bearer <token>", lo valida y, si es correcto, autentica
+ * "Authorization: Bearer &lt;token&gt;", lo valida y, si es correcto, autentica
  * al usuario en el SecurityContext de Spring.
+ * Si el token falta o es invalido la peticion sigue sin autenticar y Spring Security
+ * responde 401 en las rutas protegidas.
  */
 @Component
 public class JwtAuthFilter extends OncePerRequestFilter {
+
+    private static final String BEARER = "Bearer ";
 
     private final JwtUtil jwtUtil;
     private final UsuarioDetailsService usuarioDetailsService;
@@ -31,34 +36,25 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     }
 
     @Override
-    protected void doFilterInternal(@NonNull HttpServletRequest request,
-                                     @NonNull HttpServletResponse response,
-                                     @NonNull FilterChain filterChain) throws ServletException, IOException {
+    protected void doFilterInternal(HttpServletRequest request,
+                                    HttpServletResponse response,
+                                    FilterChain filterChain) throws ServletException, IOException {
 
-        final String authHeader = request.getHeader("Authorization");
+        String authHeader = Nulos.texto(request.getHeader(HttpHeaders.AUTHORIZATION));
 
-        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
-            filterChain.doFilter(request, response);
-            return;
-        }
-
-        final String jwt = authHeader.substring(7);
-
-        try {
-            final String username = jwtUtil.extractUsername(jwt);
-
-            if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+        if (authHeader.startsWith(BEARER)) {
+            try {
+                String username = jwtUtil.validarYObtenerUsuario(authHeader.substring(BEARER.length()));
                 UserDetails userDetails = usuarioDetailsService.loadUserByUsername(username);
-
-                if (jwtUtil.isTokenValid(jwt, userDetails)) {
-                    UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
-                            userDetails, null, userDetails.getAuthorities());
-                    authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                    SecurityContextHolder.getContext().setAuthentication(authToken);
-                }
+                // Las credenciales no se guardan en el contexto: el token ya fue verificado
+                UsernamePasswordAuthenticationToken authToken = UsernamePasswordAuthenticationToken.authenticated(
+                        userDetails, "", userDetails.getAuthorities());
+                authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                SecurityContextHolder.getContext().setAuthentication(authToken);
+            } catch (RuntimeException _) {
+                // Token expirado, mal firmado o de un usuario que ya no existe: queda sin autenticar
+                SecurityContextHolder.clearContext();
             }
-        } catch (Exception ex) {
-            // continue filter chain
         }
 
         filterChain.doFilter(request, response);

@@ -8,6 +8,9 @@ import { NotificationService } from './notification.service';
 
 /**
  * Traduce los errores HTTP del backend a mensajes claros para el usuario.
+ * - 401 en el login: credenciales incorrectas.
+ * - 401 en otra ruta: el token vencio o es invalido -> se cierra la sesion.
+ * - 403: el rol del usuario no tiene permiso (ej. USER intentando eliminar).
  * Los componentes solo tienen que detener su indicador de carga.
  */
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
@@ -37,16 +40,22 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
             if (esAuth) {
               notificaciones.error(mensajeApi ?? 'Usuario o contraseña incorrectos.', [], 'No autorizado');
             } else {
-              notificaciones.aviso('Tu sesión expiró. Vuelve a iniciar sesión.', 'Sesión expirada');
-              auth.logout();
+              auth.expirarSesion();
             }
+            break;
+          case 403:
+            notificaciones.error(
+              'Tu rol no tiene permiso para realizar esta acción. Solicítala a un administrador.',
+              [],
+              'Acceso denegado',
+            );
             break;
           case 404:
             notificaciones.error(mensajeApi ?? 'El registro no existe.', [], 'No encontrado');
             break;
           case 409:
             notificaciones.error(
-              'No se puede completar la operación porque el registro está en uso o ya existe.',
+              mensajeApi ?? 'No se puede completar la operación porque el registro está en uso o ya existe.',
               [],
               'Conflicto',
             );

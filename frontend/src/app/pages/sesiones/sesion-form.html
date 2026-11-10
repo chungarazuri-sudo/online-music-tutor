@@ -51,7 +51,10 @@
               <select id="cursoId" class="form-select" formControlName="cursoId">
                 <option [ngValue]="null" disabled>Selecciona un curso</option>
                 @for (c of cursos(); track c.id) {
-                  <option [ngValue]="c.id">{{ c.nombre }} ({{ c.codigoCurso }})</option>
+                  <!-- Regla de negocio: no se programan sesiones en cursos INACTIVOS -->
+                  <option [ngValue]="c.id" [disabled]="c.estado === 'INACTIVO' && c.id !== cursoOriginal()">
+                    {{ c.nombre }} ({{ c.codigoCurso }}){{ c.estado === 'INACTIVO' ? ' — inactivo' : '' }}
+                  </option>
                 }
               </select>
             </app-form-field>

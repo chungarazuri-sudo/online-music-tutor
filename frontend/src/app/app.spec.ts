@@ -17,7 +17,7 @@ describe('App', () => {
   });
 
   it('no muestra la barra de navegacion sin sesion iniciada', async () => {
-    localStorage.clear();
+    sessionStorage.clear();
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     expect((fixture.nativeElement as HTMLElement).querySelector('app-navbar')).toBeNull();

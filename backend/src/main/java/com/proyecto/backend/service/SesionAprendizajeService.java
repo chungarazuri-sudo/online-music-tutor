@@ -1,22 +1,34 @@
 package com.proyecto.backend.service;
 
+import com.proyecto.backend.dto.PageResponse;
 import com.proyecto.backend.entity.Curso;
-import com.proyecto.backend.entity.SesionAprendizaje;
 import com.proyecto.backend.entity.Instrumento;
+import com.proyecto.backend.entity.SesionAprendizaje;
 import com.proyecto.backend.entity.Tutor;
+import com.proyecto.backend.enums.EstadoCurso;
+import com.proyecto.backend.enums.EstadoSesion;
 import com.proyecto.backend.exception.BusinessException;
 import com.proyecto.backend.exception.ResourceNotFoundException;
 import com.proyecto.backend.repository.CursoRepository;
-import com.proyecto.backend.repository.SesionAprendizajeRepository;
 import com.proyecto.backend.repository.InstrumentoRepository;
+import com.proyecto.backend.repository.SesionAprendizajeRepository;
 import com.proyecto.backend.repository.TutorRepository;
+import org.jspecify.annotations.Nullable;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 @Service
+@Transactional(readOnly = true)
 public class SesionAprendizajeService {
+
+    private static final String[] CAMPOS_ORDEN = {"id", "fechaProgramada", "fechaRealizada", "estado", "descripcion"};
 
     private final SesionAprendizajeRepository sesionRepository;
     private final CursoRepository cursoRepository;
@@ -24,9 +36,9 @@ public class SesionAprendizajeService {
     private final InstrumentoRepository instrumentoRepository;
 
     public SesionAprendizajeService(SesionAprendizajeRepository sesionRepository,
-                                      CursoRepository cursoRepository,
-                                      TutorRepository tutorRepository,
-                                      InstrumentoRepository instrumentoRepository) {
+                                    CursoRepository cursoRepository,
+                                    TutorRepository tutorRepository,
+                                    InstrumentoRepository instrumentoRepository) {
         this.sesionRepository = sesionRepository;
         this.cursoRepository = cursoRepository;
         this.tutorRepository = tutorRepository;
@@ -34,77 +46,137 @@ public class SesionAprendizajeService {
     }
 
     public List<SesionAprendizaje> listarTodas() {
-        return sesionRepository.findAll();
+        return sesionRepository.findAll(Sort.by("fechaProgramada"));
+    }
+
+    public PageResponse<SesionAprendizaje> paginar(@Nullable String buscar, @Nullable EstadoSesion estado, Pageable pageable) {
+        Pageable valido = Paginacion.validarOrden(pageable, CAMPOS_ORDEN);
+        return PageResponse.de(sesionRepository.buscar(Paginacion.patronBusqueda(buscar), estado, valido));
     }
 
     public SesionAprendizaje buscarPorId(Long id) {
-        return sesionRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Sesion de aprendizaje no encontrada con id: " + id));
+        SesionAprendizaje encontrado = sesionRepository.findById(id).orElse(null);
+        if (encontrado == null) {
+            throw new ResourceNotFoundException("Sesion de aprendizaje no encontrada con id: " + id);
+        }
+        return encontrado;
     }
 
+    @Transactional
     public SesionAprendizaje crear(SesionAprendizaje sesion) {
-        resolverRelaciones(sesion);
+        Curso curso = resolverCurso(sesion.getCurso());
+        if (curso.getEstado() == EstadoCurso.INACTIVO) {
+            throw new BusinessException("No se pueden programar sesiones en un curso INACTIVO");
+        }
+        sesion.setCurso(curso);
+        sesion.setTutor(resolverTutor(sesion.getTutor()));
+        sesion.setInstrumentos(resolverInstrumentos(sesion.getInstrumentos()));
+        sesion.setDescripcion(Paginacion.recortar(sesion.getDescripcion()));
+        validarFechas(sesion);
+        sesion.setId(null); // el id lo genera la base de datos
         return sesionRepository.save(sesion);
     }
 
+    @Transactional
     public SesionAprendizaje actualizar(Long id, SesionAprendizaje datos) {
         SesionAprendizaje existente = buscarPorId(id);
-        resolverRelaciones(datos);
 
-        existente.setDescripcion(datos.getDescripcion());
+        Curso curso = resolverCurso(datos.getCurso());
+        Curso cursoActual = existente.getCurso();
+        boolean cambiaDeCurso = cursoActual == null || !Objects.equals(cursoActual.getId(), curso.getId());
+        if (cambiaDeCurso && curso.getEstado() == EstadoCurso.INACTIVO) {
+            throw new BusinessException("No se puede mover la sesion a un curso INACTIVO");
+        }
+
+        existente.setDescripcion(Paginacion.recortar(datos.getDescripcion()));
         existente.setFechaProgramada(datos.getFechaProgramada());
         existente.setFechaRealizada(datos.getFechaRealizada());
         existente.setEstado(datos.getEstado());
-        existente.setCurso(datos.getCurso());
-        existente.setTutor(datos.getTutor());
-        existente.setInstrumentos(datos.getInstrumentos());
+        existente.setCurso(curso);
+        existente.setTutor(resolverTutor(datos.getTutor()));
+        existente.setInstrumentos(resolverInstrumentos(datos.getInstrumentos()));
+        validarFechas(existente);
 
         return sesionRepository.save(existente);
     }
 
+    @Transactional
     public void eliminar(Long id) {
-        SesionAprendizaje existente = buscarPorId(id);
-        sesionRepository.delete(existente);
+        sesionRepository.delete(buscarPorId(id));
     }
 
     /**
-     * Verifica que el curso, el tutor y los instrumentos referenciados por id
-     * realmente existan en la base de datos antes de guardar la sesion.
-     * Si alguna referencia llega sin id responde 400 (BusinessException).
+     * Reglas de fechas:
+     * - Una sesion COMPLETADA debe indicar su fecha realizada.
+     * - La fecha realizada no puede ser anterior a la programada ni futura.
      */
-    private void resolverRelaciones(SesionAprendizaje sesion) {
-        if (sesion.getCurso() != null) {
-            if (sesion.getCurso().getId() == null) {
-                throw new BusinessException("El curso debe indicar su id");
-            }
-            Curso curso = cursoRepository.findById(sesion.getCurso().getId())
-                    .orElseThrow(() -> new ResourceNotFoundException(
-                            "Curso no encontrado con id: " + sesion.getCurso().getId()));
-            sesion.setCurso(curso);
-        }
+    private static void validarFechas(SesionAprendizaje sesion) {
+        LocalDate programada = sesion.getFechaProgramada();
+        LocalDate realizada = sesion.getFechaRealizada();
 
-        if (sesion.getTutor() != null) {
-            if (sesion.getTutor().getId() == null) {
-                throw new BusinessException("El tutor debe indicar su id");
-            }
-            Tutor tutor = tutorRepository.findById(sesion.getTutor().getId())
-                    .orElseThrow(() -> new ResourceNotFoundException(
-                            "Tutor no encontrado con id: " + sesion.getTutor().getId()));
-            sesion.setTutor(tutor);
+        if (sesion.getEstado() == EstadoSesion.COMPLETADA && realizada == null) {
+            throw new BusinessException("Una sesion COMPLETADA debe indicar la fecha en que se realizo");
         }
+        if (realizada != null) {
+            if (programada != null && realizada.isBefore(programada)) {
+                throw new BusinessException("La fecha realizada no puede ser anterior a la fecha programada");
+            }
+            if (realizada.isAfter(LocalDate.now())) {
+                throw new BusinessException("La fecha realizada no puede ser futura");
+            }
+        }
+    }
 
-        if (sesion.getInstrumentos() != null && !sesion.getInstrumentos().isEmpty()) {
-            List<Instrumento> instrumentosCompletos = new ArrayList<>();
-            for (Instrumento r : sesion.getInstrumentos()) {
-                if (r == null || r.getId() == null) {
-                    throw new BusinessException("Cada instrumento debe indicar su id");
-                }
-                Instrumento instrumento = instrumentoRepository.findById(r.getId())
-                        .orElseThrow(() -> new ResourceNotFoundException(
-                                "Instrumento no encontrado con id: " + r.getId()));
-                instrumentosCompletos.add(instrumento);
-            }
-            sesion.setInstrumentos(instrumentosCompletos);
+    private Curso resolverCurso(@Nullable Curso referencia) {
+        Long cursoId = referencia == null ? null : referencia.getId();
+        if (cursoId == null) {
+            throw new BusinessException("Debe indicar el id del curso");
         }
+        Curso curso = cursoRepository.findById(cursoId).orElse(null);
+        if (curso == null) {
+            throw new ResourceNotFoundException("Curso no encontrado con id: " + cursoId);
+        }
+        return curso;
+    }
+
+    private Tutor resolverTutor(@Nullable Tutor referencia) {
+        Long tutorId = referencia == null ? null : referencia.getId();
+        if (tutorId == null) {
+            throw new BusinessException("Debe indicar el id del tutor");
+        }
+        Tutor tutor = tutorRepository.findById(tutorId).orElse(null);
+        if (tutor == null) {
+            throw new ResourceNotFoundException("Tutor no encontrado con id: " + tutorId);
+        }
+        return tutor;
+    }
+
+    /** Verifica que cada instrumento exista y descarta los repetidos. */
+    private List<Instrumento> resolverInstrumentos(List<? extends @Nullable Instrumento> referencias) {
+        List<Instrumento> instrumentos = new ArrayList<>();
+        for (Instrumento referencia : referencias) {
+            Long instrumentoId = referencia == null ? null : referencia.getId();
+            if (instrumentoId == null) {
+                throw new BusinessException("Cada instrumento debe indicar su id");
+            }
+            if (contieneId(instrumentos, instrumentoId)) {
+                continue;
+            }
+            Instrumento instrumento = instrumentoRepository.findById(instrumentoId).orElse(null);
+            if (instrumento == null) {
+                throw new ResourceNotFoundException("Instrumento no encontrado con id: " + instrumentoId);
+            }
+            instrumentos.add(instrumento);
+        }
+        return instrumentos;
+    }
+
+    private static boolean contieneId(List<Instrumento> instrumentos, Long id) {
+        for (Instrumento instrumento : instrumentos) {
+            if (id.equals(instrumento.getId())) {
+                return true;
+            }
+        }
+        return false;
     }
 }

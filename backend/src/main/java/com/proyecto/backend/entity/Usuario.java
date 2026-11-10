@@ -1,9 +1,8 @@
 package com.proyecto.backend.entity;
 
+import com.proyecto.backend.enums.Rol;
 import jakarta.persistence.*;
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
+import org.jspecify.annotations.Nullable;
 
 @Entity
 @Table(name = "usuarios")
@@ -11,33 +10,48 @@ public class Usuario {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private @Nullable Long id;
 
-    @NotBlank(message = "El nombre de usuario es obligatorio")
-    @Column(unique = true, nullable = false)
-    private String username;
+    @Column(unique = true, nullable = false, length = 30)
+    private String username = "";
 
-    @NotBlank(message = "La contrasena es obligatoria")
-    @Size(min = 6, message = "La contrasena debe tener al menos 6 caracteres")
+    /** Hash BCrypt de la contrasena (nunca se guarda en texto plano). */
     @Column(nullable = false)
-    private String password;
+    private String password = "";
 
-    @NotBlank(message = "El correo es obligatorio")
-    @Email(message = "El formato del correo no es valido")
     @Column(unique = true, nullable = false)
-    private String email;
-    public Usuario() {}
+    private String email = "";
 
-    public Long getId() {
+    /**
+     * Rol del usuario. Puede ser nulo en usuarios creados antes de la T3;
+     * en ese caso se les trata como {@link Rol#USER}.
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private @Nullable Rol rol;
+
+    public Usuario() {
+    }
+
+    public Usuario(String username, String password, String email, Rol rol) {
+        this.username = username;
+        this.password = password;
+        this.email = email;
+        this.rol = rol;
+    }
+
+    public @Nullable Long getId() {
         return id;
     }
-    public void setId(Long id) {
+
+    public void setId(@Nullable Long id) {
         this.id = id;
     }
 
     public String getUsername() {
         return username;
     }
+
     public void setUsername(String username) {
         this.username = username;
     }
@@ -45,6 +59,7 @@ public class Usuario {
     public String getPassword() {
         return password;
     }
+
     public void setPassword(String password) {
         this.password = password;
     }
@@ -52,8 +67,18 @@ public class Usuario {
     public String getEmail() {
         return email;
     }
+
     public void setEmail(String email) {
         this.email = email;
     }
 
+    /** Rol efectivo: los usuarios antiguos sin rol se consideran USER. */
+    public Rol getRol() {
+        Rol actual = rol;
+        return actual != null ? actual : Rol.USER;
+    }
+
+    public void setRol(Rol rol) {
+        this.rol = rol;
+    }
 }

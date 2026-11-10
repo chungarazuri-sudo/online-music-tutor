@@ -49,6 +49,8 @@ export class SesionForm extends FormularioBase<SesionAprendizaje, SesionRequest>
   protected readonly tutors = signal<Tutor[]>([]);
   protected readonly instrumentos = signal<Instrumento[]>([]);
   protected readonly cargandoCatalogos = signal(true);
+  /** Curso de la sesion al editar: se permite conservarlo aunque ahora este INACTIVO. */
+  protected readonly cursoOriginal = signal<number | null>(null);
 
   protected readonly form = inject(NonNullableFormBuilder).group({
     descripcion: ['', [requerido, Validators.minLength(10), Validators.maxLength(500)]],
@@ -99,6 +101,7 @@ export class SesionForm extends FormularioBase<SesionAprendizaje, SesionRequest>
   }
 
   protected llenarFormulario(s: SesionAprendizaje): void {
+    this.cursoOriginal.set(s.curso.id ?? null);
     this.form.setValue({
       descripcion: s.descripcion,
       fechaProgramada: s.fechaProgramada,

@@ -1,7 +1,7 @@
 {
   "info": {
-    "name": "T1_GRUPO_02 - Sistema Gestion Tutorias Musicales STRINMING",
-    "description": "Coleccion de pruebas para el backend Spring Boot (login JWT + CRUD).\n\nSe puede ejecutar completa con el Collection Runner, en orden y tantas veces como se quiera:\n- Los ids creados se guardan en variables de coleccion (curso_id, tutor_id, instrumento_id, sesion_id...).\n- Los codigos unicos (codigoCurso, codigo de instrumento) se generan con Date.now() en cada ejecucion.\n- Cada carpeta CRUD trabaja sobre su propio registro y lo elimina al final.\n- La carpeta Sesiones crea su propio curso, tutor e instrumento, y los elimina al terminar.",
+    "name": "T3_GRUPO_02 - Sistema Gestion Tutorias Musicales STRINMING",
+    "description": "Coleccion de pruebas para el backend Spring Boot (login JWT + CRUD).\n\nSe puede ejecutar completa con el Collection Runner, en orden y tantas veces como se quiera:\n- Los ids creados se guardan en variables de coleccion (curso_id, tutor_id, instrumento_id, sesion_id...).\n- Los codigos unicos (codigoCurso, codigo de instrumento) se generan con Date.now() en cada ejecucion.\n- Cada carpeta CRUD trabaja sobre su propio registro y lo elimina al final.\n- La carpeta Sesiones crea su propio curso, tutor e instrumento, y los elimina al terminar.\n\nT3: la carpeta 'T3 - Seguridad, roles y paginacion' prueba 401 (sin token / token invalido), 403 (USER no puede eliminar) y los endpoints /paginado de los cuatro modulos.\n\nT3: la carpeta 'T3 - Seguridad, roles y paginacion' prueba 401 (sin token / token invalido), 403 (USER no puede eliminar) y los endpoints /paginado de los cuatro modulos.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -56,6 +56,26 @@
     {
       "key": "sesion_instrumento_codigo",
       "value": ""
+    },
+    {
+      "key": "user_name",
+      "value": ""
+    },
+    {
+      "key": "token_user",
+      "value": ""
+    },
+    {
+      "key": "token_invalido",
+      "value": "token.invalido.123"
+    },
+    {
+      "key": "curso_user_id",
+      "value": ""
+    },
+    {
+      "key": "curso_user_codigo",
+      "value": ""
     }
   ],
   "item": [
@@ -108,6 +128,10 @@
                 "exec": [
                   "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
                   "var jsonData = pm.response.json();",
+                  "pm.test('Devuelve token y rol ADMIN', function () {",
+                  "    pm.expect(jsonData.token).to.be.a('string').and.not.empty;",
+                  "    pm.expect(jsonData.rol).to.eql('ADMIN');",
+                  "});",
                   "pm.collectionVariables.set('token', jsonData.token);"
                 ]
               }
@@ -968,6 +992,429 @@
               }
             ],
             "url": "{{base_url}}/api/cursos/{{sesion_curso_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "T3 - Seguridad, roles y paginacion",
+      "item": [
+        {
+          "name": "Sin token -> 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', function () { pm.response.to.have.status(401); });",
+                  "pm.test('Mensaje en JSON', function () { pm.expect(pm.response.json().status).to.eql(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/cursos"
+          }
+        },
+        {
+          "name": "Token invalido -> 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_invalido}}"
+              }
+            ],
+            "url": "{{base_url}}/api/cursos"
+          }
+        },
+        {
+          "name": "Login incorrecto -> 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"incorrecta\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Cursos paginados",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "var p = pm.response.json();",
+                  "pm.test('Respuesta paginada', function () {",
+                  "    pm.expect(p.content).to.be.an('array');",
+                  "    pm.expect(p).to.have.property('totalElements');",
+                  "    pm.expect(p).to.have.property('totalPages');",
+                  "    pm.expect(p.page).to.eql(0);",
+                  "    pm.expect(p.size).to.eql(5);",
+                  "    pm.expect(p.content.length).to.be.at.most(5);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/cursos/paginado?page=0&size=5&sort=nombre,asc"
+          }
+        },
+        {
+          "name": "Tutors paginados",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "var p = pm.response.json();",
+                  "pm.test('Respuesta paginada', function () {",
+                  "    pm.expect(p.content).to.be.an('array');",
+                  "    pm.expect(p).to.have.property('totalElements');",
+                  "    pm.expect(p).to.have.property('totalPages');",
+                  "    pm.expect(p.page).to.eql(0);",
+                  "    pm.expect(p.size).to.eql(5);",
+                  "    pm.expect(p.content.length).to.be.at.most(5);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/tutors/paginado?page=0&size=5&sort=nombre,asc"
+          }
+        },
+        {
+          "name": "Instrumentos paginados",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "var p = pm.response.json();",
+                  "pm.test('Respuesta paginada', function () {",
+                  "    pm.expect(p.content).to.be.an('array');",
+                  "    pm.expect(p).to.have.property('totalElements');",
+                  "    pm.expect(p).to.have.property('totalPages');",
+                  "    pm.expect(p.page).to.eql(0);",
+                  "    pm.expect(p.size).to.eql(5);",
+                  "    pm.expect(p.content.length).to.be.at.most(5);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/instrumentos/paginado?page=0&size=5&sort=nombre,asc"
+          }
+        },
+        {
+          "name": "Sesiones paginadas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "var p = pm.response.json();",
+                  "pm.test('Respuesta paginada', function () {",
+                  "    pm.expect(p.content).to.be.an('array');",
+                  "    pm.expect(p).to.have.property('totalElements');",
+                  "    pm.expect(p).to.have.property('totalPages');",
+                  "    pm.expect(p.page).to.eql(0);",
+                  "    pm.expect(p.size).to.eql(5);",
+                  "    pm.expect(p.content.length).to.be.at.most(5);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/sesiones/paginado?page=0&size=5&sort=fechaProgramada,desc"
+          }
+        },
+        {
+          "name": "Paginado con busqueda y estado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "var p = pm.response.json();",
+                  "pm.test('Respuesta paginada', function () {",
+                  "    pm.expect(p.content).to.be.an('array');",
+                  "    pm.expect(p).to.have.property('totalElements');",
+                  "    pm.expect(p).to.have.property('totalPages');",
+                  "    pm.expect(p.page).to.eql(0);",
+                  "    pm.expect(p.size).to.eql(5);",
+                  "    pm.expect(p.content.length).to.be.at.most(5);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/cursos/paginado?buscar=guitarra&estado=ACTIVO&page=0&size=5"
+          }
+        },
+        {
+          "name": "Orden no permitido -> 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/cursos/paginado?sort=password,asc"
+          }
+        },
+        {
+          "name": "Registrar usuario con rol USER",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('user_name', 'user' + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Rol USER', function () { pm.expect(pm.response.json().rol).to.eql('USER'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/registro",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{user_name}}\",\n  \"password\": \"user123\",\n  \"email\": \"{{user_name}}@strinming.com\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login como USER",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set('token_user', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{user_name}}\",\n  \"password\": \"user123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "USER crea un curso -> 201",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('curso_user_codigo', 'ROL-' + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set('curso_user_id', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_user}}"
+              }
+            ],
+            "url": "{{base_url}}/api/cursos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Curso creado por USER\",\n  \"descripcionCorto\": \"Prueba de roles\",\n  \"codigoCurso\": \"{{curso_user_codigo}}\",\n  \"fechaCreacion\": \"2024-01-15\",\n  \"estado\": \"ACTIVO\"\n}"
+            }
+          }
+        },
+        {
+          "name": "USER intenta eliminar -> 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 403', function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_user}}"
+              }
+            ],
+            "url": "{{base_url}}/api/cursos/{{curso_user_id}}"
+          }
+        },
+        {
+          "name": "ADMIN elimina -> 204",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204', function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/cursos/{{curso_user_id}}"
           }
         }
       ]

@@ -8,28 +8,28 @@
       <app-buscador [(texto)]="busqueda" placeholder="Buscar por nombre, especialidad, correo o teléfono" />
     </div>
 
-    @if (cargando()) {
+    @if (cargando() && !items().length) {
       <app-cargando texto="Cargando tutors..." />
-    } @else if (!items().length) {
+    } @else if (!items().length && sinFiltros()) {
       <app-estado-vacio icono="person-x" mensaje="Aún no hay tutors registrados.">
         <a routerLink="/tutors/nuevo" class="btn btn-primary btn-sm">Registrar el primer tutor</a>
       </app-estado-vacio>
-    } @else if (!filtrados().length) {
+    } @else if (!items().length) {
       <app-estado-vacio icono="search" mensaje="Ningún tutor coincide con la búsqueda." />
     } @else {
-      <div class="table-responsive">
+      <div class="table-responsive" [class.opacity-50]="cargando()">
         <table class="table table-hover align-middle mb-0">
           <thead class="table-light">
             <tr>
-              <th>Nombre</th>
-              <th>Especialidad</th>
-              <th>Teléfono</th>
-              <th>Correo</th>
+              <th><app-orden-columna campo="nombre" texto="Nombre" [orden]="orden()" (ordenar)="ordenarPor($event)" /></th>
+              <th><app-orden-columna campo="especialidad" texto="Especialidad" [orden]="orden()" (ordenar)="ordenarPor($event)" /></th>
+              <th><app-orden-columna campo="telefono" texto="Teléfono" [orden]="orden()" (ordenar)="ordenarPor($event)" /></th>
+              <th><app-orden-columna campo="email" texto="Correo" [orden]="orden()" (ordenar)="ordenarPor($event)" /></th>
               <th class="text-end">Acciones</th>
             </tr>
           </thead>
           <tbody>
-            @for (t of filtrados(); track t.id) {
+            @for (t of items(); track t.id) {
               <tr>
                 <td class="fw-semibold"><i class="bi bi-person-circle text-primary me-2"></i>{{ t.nombre }}</td>
                 <td><span class="badge text-bg-light border">{{ t.especialidad }}</span></td>
@@ -45,22 +45,24 @@
                   <a [routerLink]="['/tutors', t.id, 'editar']" class="btn btn-sm btn-outline-primary me-1" title="Editar">
                     <i class="bi bi-pencil"></i><span class="visually-hidden">Editar</span>
                   </a>
-                  <button
-                    type="button"
-                    class="btn btn-sm btn-outline-danger"
-                    title="Eliminar"
-                    [disabled]="eliminando() === t.id"
-                    (click)="eliminar(t)"
-                  >
-                    <i class="bi bi-trash"></i><span class="visually-hidden">Eliminar</span>
-                  </button>
+                  <app-boton-eliminar [ocupado]="eliminando() === t.id" (eliminar)="eliminar(t)" />
                 </td>
               </tr>
             }
           </tbody>
         </table>
       </div>
-      <p class="small text-body-secondary mt-3 mb-0">Mostrando {{ filtrados().length }} de {{ items().length }} tutors</p>
+      <app-paginador
+        nombre="tutors"
+        [pagina]="pagina()"
+        [totalPaginas]="totalPaginas()"
+        [total]="total()"
+        [tamano]="tamano()"
+        [cantidad]="items().length"
+        [tamanos]="tamanosPagina"
+        (cambiarPagina)="irAPagina($event)"
+        (cambiarTamano)="cambiarTamano($event)"
+      />
     }
   </div>
 </div>

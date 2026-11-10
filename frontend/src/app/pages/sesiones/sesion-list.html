@@ -6,14 +6,14 @@
   <div class="card-body">
     <div class="row g-2 mb-3">
       <div class="col-md-8">
-        <app-buscador [(texto)]="busqueda" placeholder="Buscar por descripción, curso, tutor o instrumento" />
+        <app-buscador [(texto)]="busqueda" placeholder="Buscar por descripción, curso o tutor" />
       </div>
       <div class="col-md-4">
         <select
           class="form-select"
           aria-label="Filtrar por estado"
-          [value]="filtroEstado()"
-          (change)="filtroEstado.set($any($event.target).value)"
+          [value]="filtro('estado')"
+          (change)="filtrar('estado', $any($event.target).value)"
         >
           <option value="">Todos los estados</option>
           @for (e of estados; track e.valor) {
@@ -23,30 +23,30 @@
       </div>
     </div>
 
-    @if (cargando()) {
+    @if (cargando() && !items().length) {
       <app-cargando texto="Cargando sesiones..." />
-    } @else if (!items().length) {
+    } @else if (!items().length && sinFiltros()) {
       <app-estado-vacio icono="calendar-x" mensaje="Aún no hay sesiones programadas.">
         <a routerLink="/sesiones/nuevo" class="btn btn-primary btn-sm">Programar la primera sesión</a>
       </app-estado-vacio>
-    } @else if (!filtrados().length) {
+    } @else if (!items().length) {
       <app-estado-vacio icono="search" mensaje="Ninguna sesión coincide con la búsqueda." />
     } @else {
-      <div class="table-responsive">
+      <div class="table-responsive" [class.opacity-50]="cargando()">
         <table class="table table-hover align-middle mb-0">
           <thead class="table-light">
             <tr>
-              <th>Fecha</th>
-              <th>Descripción</th>
+              <th><app-orden-columna campo="fechaProgramada" texto="Fecha" [orden]="orden()" (ordenar)="ordenarPor($event)" /></th>
+              <th><app-orden-columna campo="descripcion" texto="Descripción" [orden]="orden()" (ordenar)="ordenarPor($event)" /></th>
               <th>Curso</th>
               <th>Tutor</th>
               <th>Instrumentos</th>
-              <th>Estado</th>
+              <th><app-orden-columna campo="estado" texto="Estado" [orden]="orden()" (ordenar)="ordenarPor($event)" /></th>
               <th class="text-end">Acciones</th>
             </tr>
           </thead>
           <tbody>
-            @for (s of filtrados(); track s.id) {
+            @for (s of items(); track s.id) {
               <tr>
                 <td class="text-nowrap">
                   {{ s.fechaProgramada | date: 'dd/MM/yyyy' }}
@@ -72,22 +72,24 @@
                   <a [routerLink]="['/sesiones', s.id, 'editar']" class="btn btn-sm btn-outline-primary me-1" title="Editar">
                     <i class="bi bi-pencil"></i><span class="visually-hidden">Editar</span>
                   </a>
-                  <button
-                    type="button"
-                    class="btn btn-sm btn-outline-danger"
-                    title="Eliminar"
-                    [disabled]="eliminando() === s.id"
-                    (click)="eliminar(s)"
-                  >
-                    <i class="bi bi-trash"></i><span class="visually-hidden">Eliminar</span>
-                  </button>
+                  <app-boton-eliminar [ocupado]="eliminando() === s.id" (eliminar)="eliminar(s)" />
                 </td>
               </tr>
             }
           </tbody>
         </table>
       </div>
-      <p class="small text-body-secondary mt-3 mb-0">Mostrando {{ filtrados().length }} de {{ items().length }} sesiones</p>
+      <app-paginador
+        nombre="sesiones"
+        [pagina]="pagina()"
+        [totalPaginas]="totalPaginas()"
+        [total]="total()"
+        [tamano]="tamano()"
+        [cantidad]="items().length"
+        [tamanos]="tamanosPagina"
+        (cambiarPagina)="irAPagina($event)"
+        (cambiarTamano)="cambiarTamano($event)"
+      />
     }
   </div>
 </div>

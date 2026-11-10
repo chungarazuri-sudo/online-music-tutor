@@ -1,10 +1,10 @@
 # STRINMING — Sistema de Gestión de Tutorías Musicales
 
-Proyecto integrador (T1 + T2) orientado al **ODS 9: Industria, Innovación e Infraestructura**.
+Proyecto integrador (T1 + T2 + T3) orientado al **ODS 9: Industria, Innovación e Infraestructura**.
 
 | Carpeta | Contenido | Tecnologías |
 |---|---|---|
-| [`backend/`](backend/) | API REST (T1) | Java 17+, Spring Boot 3.2, Spring Security + JWT, JPA, MySQL |
+| [`backend/`](backend/) | API REST (T1, T3) | Java 25, Spring Boot 4.1, Spring Security + JWT, JPA, MySQL, Swagger |
 | [`frontend/`](frontend/) | Aplicación web (T2) | Angular 22, Bootstrap 5, Bootstrap Icons |
 
 ## Arquitectura
@@ -32,7 +32,16 @@ Proyecto integrador (T1 + T2) orientado al **ODS 9: Industria, Innovación e Inf
    npm install
    npm start                 # http://localhost:4200
    ```
-4. Abrir `http://localhost:4200`, crear una cuenta en **Regístrate** e iniciar sesión.
+4. Abrir `http://localhost:4200` e iniciar sesión con **admin / admin123** (rol ADMIN). Las cuentas creadas en **Regístrate** tienen rol USER.
+5. Documentación de la API: `http://localhost:8080/swagger-ui.html` (botón **Authorize** para pegar el token).
+
+## Novedades de la T3
+
+- **Token seguro:** el JWT se guarda en `sessionStorage` (se borra al cerrar la pestaña), se valida su expiración y la sesión se cierra sola al vencer.
+- **Roles:** ADMIN puede eliminar; USER ve el botón de eliminar bloqueado y, si lo intenta por la API, recibe 403 con el aviso "Acceso denegado".
+- **Paginación del servidor** en Cursos, Tutors, Instrumentos y Sesiones: búsqueda, filtro por estado, orden por columna y tamaño de página.
+- **Reglas de negocio:** códigos únicos también al editar, no se programan sesiones en cursos inactivos, una sesión completada exige fecha realizada válida y no se elimina un instrumento en uso.
+- **Pruebas:** `mvn test` (11 pruebas de integración), `npm test` (16 pruebas) y la colección de Postman (42 peticiones).
 
 ## Funcionalidades del frontend (T2)
 
@@ -65,7 +74,8 @@ frontend/src/app/
 ## Pruebas
 
 - **Backend:** colección de Postman [backend/T1_GRUPO_02.postman_collection.json](backend/T1_GRUPO_02.postman_collection.json).
-- **Frontend:** `cd frontend && npm test` ejecuta las pruebas unitarias.
+- **Backend automatizado:** `cd backend && mvn test` (H2 en memoria, no necesita MySQL).
+- **Frontend:** `cd frontend && npm test` ejecuta las pruebas unitarias (guard, interceptores, sesión y paginación).
 
 ## Control de versiones
 

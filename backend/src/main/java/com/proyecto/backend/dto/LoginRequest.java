@@ -1,19 +1,16 @@
 package com.proyecto.backend.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
+import org.jspecify.annotations.Nullable;
 
-public class LoginRequest {
+/** Credenciales enviadas a POST /api/auth/login. */
+public record LoginRequest(
+        @NotBlank(message = "El nombre de usuario es obligatorio")
+        @Schema(example = "admin")
+        @Nullable String username,
 
-    @NotBlank(message = "El nombre de usuario es obligatorio")
-    private String username;
-
-    @NotBlank(message = "La contrasena es obligatoria")
-    private String password;
-
-    public LoginRequest() {}
-
-    public String getUsername() { return username; }
-    public void setUsername(String username) { this.username = username; }
-    public String getPassword() { return password; }
-    public void setPassword(String password) { this.password = password; }
+        @NotBlank(message = "La contrasena es obligatoria")
+        @Schema(example = "admin123")
+        @Nullable String password) {
 }

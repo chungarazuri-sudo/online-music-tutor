@@ -33,7 +33,12 @@ import { AuthService } from '../../core/auth.service';
             }
           </ul>
           <div class="d-flex align-items-center gap-3">
-            <span class="navbar-text"><i class="bi bi-person-circle me-1"></i>{{ auth.username() }}</span>
+            <span class="navbar-text">
+              <i class="bi bi-person-circle me-1"></i>{{ auth.username() }}
+              <span class="badge ms-1" [class]="auth.esAdmin() ? 'text-bg-warning' : 'text-bg-light'" title="Rol del usuario">
+                {{ auth.rol() }}
+              </span>
+            </span>
             <button class="btn btn-outline-light btn-sm" type="button" (click)="auth.logout()">
               <i class="bi bi-box-arrow-right me-1"></i>Salir
             </button>
