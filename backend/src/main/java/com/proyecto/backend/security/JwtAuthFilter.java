@@ -51,7 +51,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                         userDetails, "", userDetails.getAuthorities());
                 authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                 SecurityContextHolder.getContext().setAuthentication(authToken);
-            } catch (RuntimeException _) {
+            } catch (RuntimeException ignored) {
                 // Token expirado, mal firmado o de un usuario que ya no existe: queda sin autenticar
                 SecurityContextHolder.clearContext();
             }
@@ -60,3 +60,5 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         filterChain.doFilter(request, response);
     }
 }
+
+
