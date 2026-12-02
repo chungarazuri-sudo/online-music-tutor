@@ -3,6 +3,8 @@ package com.proyecto.backend.config;
 import com.proyecto.backend.security.JwtAuthFilter;
 import com.proyecto.backend.security.RestAuthHandlers;
 import com.proyecto.backend.util.Nulos;
+/**AGREGADO*/
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -44,6 +46,10 @@ public class SecurityConfig {
     private final JwtAuthFilter jwtAuthFilter;
     private final RestAuthHandlers restAuthHandlers;
 
+     /**AGREGADO*/
+    @Value("${app.cors.origins:http://localhost:4200,http://127.0.0.1:4200}")
+private String[] origenesPermitidos;
+
     public SecurityConfig(JwtAuthFilter jwtAuthFilter, RestAuthHandlers restAuthHandlers) {
         this.jwtAuthFilter = jwtAuthFilter;
         this.restAuthHandlers = restAuthHandlers;
@@ -59,6 +65,7 @@ public class SecurityConfig {
         return Nulos.noNulo(config.getAuthenticationManager());
     }
 
+    @SuppressWarnings("null")
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
@@ -83,8 +90,11 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.addAllowedOrigin("http://localhost:4200");
-        configuration.addAllowedOrigin("http://127.0.0.1:4200");
+
+        /**configuration.addAllowedOrigin("http://localhost:4200");
+configuration.addAllowedOrigin("http://127.0.0.1:4200");*/
+
+        configuration.setAllowedOrigins(java.util.Arrays.asList(origenesPermitidos));
         configuration.addAllowedMethod(HttpMethod.GET);
         configuration.addAllowedMethod(HttpMethod.POST);
         configuration.addAllowedMethod(HttpMethod.PUT);
