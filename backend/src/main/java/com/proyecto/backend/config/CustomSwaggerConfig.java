@@ -19,11 +19,13 @@ public class CustomSwaggerConfig {
 
     public static final String BEARER_AUTH = "bearerAuth";
 
-    private static final String DESCRIPCION = """
+        private static final String DESCRIPCION = """
             API REST del sistema STRINMING (ODS 9: Industria, Innovacion e Infraestructura).
 
             **Como probar los endpoints protegidos:**
-            1. Ejecuta `POST /api/auth/login` con el usuario `admin` y su contraseña (la define la variable ADMIN_PASSWORD), o con una cuenta creada en `POST /api/auth/registro`.            3. Pulsa el boton **Authorize** (candado), pega el token y confirma.
+            1. Ejecuta `POST /api/auth/login` con el usuario `admin` y su contraseña (la define la variable ADMIN_PASSWORD), o con una cuenta creada en `POST /api/auth/registro`.
+            2. Copia el valor de `token` de la respuesta (sin comillas).
+            3. Pulsa el boton **Authorize** (candado), pega el token y confirma.
 
             **Roles:** ADMIN puede todo; USER puede consultar, registrar y editar, pero no eliminar (403).
 
