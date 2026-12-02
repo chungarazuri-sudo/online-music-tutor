@@ -23,9 +23,7 @@ public class CustomSwaggerConfig {
             API REST del sistema STRINMING (ODS 9: Industria, Innovacion e Infraestructura).
 
             **Como probar los endpoints protegidos:**
-            1. Ejecuta `POST /api/auth/login` con `{"username": "admin", "password": "admin123"}`.
-            2. Copia el valor de `token` de la respuesta (sin comillas).
-            3. Pulsa el boton **Authorize** (candado), pega el token y confirma.
+            1. Ejecuta `POST /api/auth/login` con el usuario `admin` y su contraseña (la define la variable ADMIN_PASSWORD), o con una cuenta creada en `POST /api/auth/registro`.            3. Pulsa el boton **Authorize** (candado), pega el token y confirma.
 
             **Roles:** ADMIN puede todo; USER puede consultar, registrar y editar, pero no eliminar (403).
 
@@ -36,8 +34,7 @@ public class CustomSwaggerConfig {
     OpenAPI customOpenAPI() {
         Contact contacto = new Contact();
         contacto.setName("Grupo 02 - Proyecto Integrador");
-        contacto.setUrl("http://localhost:4200");
-
+        contacto.setUrl("https://online-music-tutor.netlify.app");
         Info info = new Info();
         info.setTitle("STRINMING API - Gestion de Tutorias Musicales");
         info.setDescription(DESCRIPCION);
